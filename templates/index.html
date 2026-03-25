@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Keyword Extractor</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🧠 AI Keyword Extractor</h2>
+
+<form method="POST">
+
+<textarea name="text" rows="8" placeholder="Paste your text here...">{{text}}</textarea>
+
+<br><br>
+
+<button type="submit" onclick="showLoading()">Extract Keywords</button>
+<p id="loading" style="display:none;">⏳ Analyzing text...</p>
+
+</form>
+
+
+{% if keywords %}
+
+<h3>Top Keywords</h3>
+
+<div>
+
+{% for word in keywords %}
+
+<span class="keyword">{{word}}</span>
+
+{% endfor %}
+
+</div>
+
+<br>
+
+<button onclick="copyKeywords()">Copy Keywords</button>
+
+<canvas id="chart" width="400" height="200"></canvas>
+
+{% endif %}
+
+</div>
+
+
+<script>
+    function showLoading(){
+document.getElementById("loading").style.display="block"
+}
+
+function copyKeywords(){
+
+let keywords = document.querySelectorAll(".keyword")
+
+let text=""
+
+keywords.forEach(k=>{
+text+=k.innerText + ", "
+})
+
+navigator.clipboard.writeText(text)
+
+alert("Keywords copied!")
+
+}
+
+let labels = {{labels|tojson}}
+
+let values = {{values|tojson}}
+
+if(labels && labels.length){
+
+new Chart(document.getElementById("chart"),{
+
+type:'bar',
+
+data:{
+labels:labels,
+datasets:[{
+label:'Word Frequency',
+data:values
+}]
+}
+
+})
+
+}
+
+</script>
+
+</body>
+
+</html>
